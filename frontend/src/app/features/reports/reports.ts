@@ -227,19 +227,29 @@ export class Reports implements OnInit {
       return;
     }
 
+    const formatAmount = (amount: number): string => {
+      const rounded = Math.round(amount).toString();
+      const withSeparators = rounded.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return withSeparators + ' FCFA';
+    };
+
+    const revenus = data.filter((t) => t.type === 'revenu').reduce((sum, t) => sum + t.amount, 0);
+    const depenses = data.filter((t) => t.type === 'depense').reduce((sum, t) => sum + t.amount, 0);
+
     const doc = new jsPDF();
 
     doc.setFontSize(16);
     doc.text('Rapport de transactions', 14, 18);
 
     doc.setFontSize(10);
+    doc.setTextColor(120);
     doc.text(this.getPeriodLabel(), 14, 25);
 
-    const formatAmount = (amount: number): string => {
-      const rounded = Math.round(amount).toString();
-      const withSeparators = rounded.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      return withSeparators + ' FCFA';
-    };
+    doc.setFontSize(10);
+    doc.setTextColor(22, 163, 74);
+    doc.text(`Revenus : ${formatAmount(revenus)}`, 14, 34);
+    doc.setTextColor(220, 38, 38);
+    doc.text(`Dépenses : ${formatAmount(depenses)}`, 90, 34);
 
     const rows = data.map((t) => [
       new Date(t.date).toLocaleDateString('fr-FR'),
@@ -252,7 +262,7 @@ export class Reports implements OnInit {
     autoTable(doc, {
       head: [['Date', 'Description', 'Catégorie', 'Type', 'Montant']],
       body: rows,
-      startY: 32,
+      startY: 42,
       headStyles: { fillColor: [249, 115, 22] },
     });
 

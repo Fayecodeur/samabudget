@@ -161,13 +161,31 @@ export class Dashboard implements OnInit {
     });
   }
 
-  private buildPieChart(data: DashboardStats): void {
-    this.pieChartData = {
-      labels: Object.keys(data.depensesByCategory),
+  private readonly chartPalette = [
+    '#f97316', // orange (primaire)
+    '#2563eb', // bleu
+    '#16a34a', // vert
+    '#dc2626', // rouge
+    '#9333ea', // violet
+    '#0891b2', // cyan
+    '#ca8a04', // jaune foncé
+    '#db2777', // rose
+    '#4b5563', // gris ardoise
+    '#059669', // émeraude
+    '#7c3aed', // indigo
+    '#ea580c', // orange foncé
+  ];
 
+  private buildPieChart(data: DashboardStats): void {
+    const labels = Object.keys(data.depensesByCategory);
+    const values = Object.values(data.depensesByCategory);
+
+    this.pieChartData = {
+      labels,
       datasets: [
         {
-          data: Object.values(data.depensesByCategory),
+          data: values,
+          backgroundColor: labels.map((_, i) => this.chartPalette[i % this.chartPalette.length]),
         },
       ],
     };
