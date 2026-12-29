@@ -5,12 +5,15 @@ import {
   forgotPassword,
   resetPassword,
 } from "../controllers/authController";
+import { RateLimiters } from "../middlewares/rateLimiters";
 
-const router = Router();
+export const createAuthRoutes = (limiters: RateLimiters) => {
+  const router = Router();
 
-router.post("/register", register);
-router.post("/login", login);
-router.post("/forgot-password", forgotPassword);
-router.post("/reset-password", resetPassword);
+  router.post("/register", limiters.register, register);
+  router.post("/login", limiters.login, login);
+  router.post("/forgot-password", limiters.forgotPassword, forgotPassword);
+  router.post("/reset-password", limiters.resetPassword, resetPassword);
 
-export default router;
+  return router;
+};

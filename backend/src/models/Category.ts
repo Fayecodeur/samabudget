@@ -8,7 +8,7 @@ export interface ICategory extends Document {
 
 const categorySchema = new Schema<ICategory>(
   {
-    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
     name: { type: String, required: true },
     type: { type: String, enum: ["revenu", "depense"], required: true },
   },

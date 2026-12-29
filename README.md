@@ -125,6 +125,11 @@ Créer un fichier `.env` à la racine de `backend/` :
 PORT=5000
 MONGO_URI=votre_chaine_de_connexion_mongodb
 JWT_SECRET=votre_secret_jwt
+# Récupération du mot de passe
+RESEND_API_KEY=votre_cle_resend
+FRONTEND_URL=http://localhost:4200
+# Facultatif : nombre de proxys de confiance (1 par défaut sur Render, sinon 0)
+# TRUST_PROXY=1
 ```
 
 Lancer le serveur :
@@ -134,6 +139,27 @@ npm run dev
 ```
 
 Le serveur démarre sur `http://localhost:5000`.
+
+### Tests du backend
+
+```bash
+cd backend
+npm test
+```
+
+Les tests utilisent un MongoDB temporaire en mémoire (téléchargé au premier lancement) et ne lisent pas le fichier `.env`.
+
+### Limitation des tentatives
+
+| Route | Limite |
+| --- | --- |
+| Connexion (échecs) | 10 par compte et par IP, 50 par IP, sur 15 min |
+| Inscription | 10 par IP et par heure |
+| Mot de passe oublié | 3 par adresse et 10 par IP, par heure |
+| Réinitialisation | 10 par IP sur 15 min |
+| Profil et changement de mot de passe (échecs) | 10 par utilisateur sur 15 min |
+
+Les compteurs sont gardés en mémoire : ils repartent à zéro au redémarrage et ne sont pas partagés entre plusieurs instances. Un stockage partagé serait nécessaire dans ce cas.
 
 ### Frontend
 

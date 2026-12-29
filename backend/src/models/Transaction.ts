@@ -11,9 +11,9 @@ export interface ITransaction extends Document {
 
 const transactionSchema = new Schema<ITransaction>(
   {
-    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
     type: { type: String, enum: ["revenu", "depense"], required: true },
-    amount: { type: Number, required: true },
+    amount: { type: Number, required: true, min: 0 },
     description: { type: String, required: true },
     category: { type: Schema.Types.ObjectId, ref: "Category", required: true },
     date: { type: Date, required: true },

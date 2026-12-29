@@ -65,6 +65,15 @@
 
                 </mat-form-field>
 
+                @if (emailChanged) {
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Mot de passe actuel</mat-label>
+                    <input matInput type="password" formControlName="currentPassword"
+                        autocomplete="current-password" />
+                    <mat-hint>Requis pour changer d'adresse email</mat-hint>
+                </mat-form-field>
+                }
+
 
 
                 <div class="form-actions">

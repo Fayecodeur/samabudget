@@ -5,7 +5,8 @@ export interface Transaction {
   type: CategoryType;
   amount: number;
   description: string;
-  category: Category | string;
+  /** null lorsque la catégorie a été supprimée. */
+  category: Category | string | null;
   date: string;
 }
 

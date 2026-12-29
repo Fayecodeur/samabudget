@@ -6,6 +6,7 @@ export interface IUser extends Document {
   password: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
+  tokenVersion: number;
 }
 
 const userSchema = new Schema<IUser>(
@@ -15,6 +16,8 @@ const userSchema = new Schema<IUser>(
     password: { type: String, required: true },
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
+    // Incrémenté pour révoquer les JWT déjà émis (absent = 0).
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

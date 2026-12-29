@@ -1,50 +1,37 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import User from "../models/User";
+import { verifyToken } from "../utils/token";
+import { HttpError } from "../utils/httpError";
 
 export interface AuthRequest extends Request {
   userId?: string;
 }
 
-export const protect = (
+export const protect = async (
   req: AuthRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction,
 ) => {
   const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({
-      message: "Non autorisé, token manquant",
-    });
-  }
-
-  const token = authHeader.split(" ")[1];
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : undefined;
 
   if (!token) {
-    return res.status(401).json({
-      message: "Token manquant",
-    });
+    throw new HttpError(401, "Non autorisé, token manquant");
   }
 
-  try {
-    const secret = process.env.JWT_SECRET;
-
-    if (!secret) {
-      return res.status(500).json({
-        message: "JWT_SECRET manquant dans les variables d'environnement",
-      });
-    }
-
-    const decoded = jwt.verify(token, secret) as unknown as {
-      id: string;
-    };
-
-    req.userId = decoded.id;
-
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      message: "Token invalide",
-    });
+  const payload = verifyToken(token);
+  if (!payload) {
+    throw new HttpError(401, "Token invalide");
   }
+
+  // Un compte supprimé ou un mot de passe changé invalide les anciens jetons.
+  const user = await User.findById(payload.id).select("tokenVersion").lean();
+  if (!user || (user.tokenVersion ?? 0) !== (payload.v ?? 0)) {
+    throw new HttpError(401, "Session expirée");
+  }
+
+  req.userId = payload.id;
+  next();
 };

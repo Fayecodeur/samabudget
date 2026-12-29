@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { UserService } from '../../core/services/user';
+import { Auth } from '../../core/services/auth';
 import { TransactionService } from '../../core/services/transaction';
 import { NotificationService } from '../../core/services/notification';
 import { MatDividerModule } from '@angular/material/divider';
@@ -35,6 +36,7 @@ export class Profile implements OnInit {
   hideCurrentPassword = true;
   hideNewPassword = true;
   isLoading = signal(true);
+  private savedEmail = '';
 
   constructor(
     private fb: FormBuilder,
@@ -42,10 +44,12 @@ export class Profile implements OnInit {
     private transactionService: TransactionService,
     private notification: NotificationService,
     private dialog: MatDialog,
+    private authService: Auth,
   ) {
     this.infoForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
+      currentPassword: [''],
     });
 
     this.passwordForm = this.fb.group({
@@ -54,9 +58,16 @@ export class Profile implements OnInit {
     });
   }
 
+  /** Changer d'adresse exige le mot de passe actuel. */
+  get emailChanged(): boolean {
+    const email: string = this.infoForm.value.email ?? '';
+    return !!this.savedEmail && email.trim().toLowerCase() !== this.savedEmail.toLowerCase();
+  }
+
   ngOnInit(): void {
     this.userService.getProfile().subscribe({
       next: (user) => {
+        this.savedEmail = user.email;
         this.infoForm.patchValue({ name: user.name, email: user.email });
         this.isLoading.set(false);
       },
@@ -72,8 +83,20 @@ export class Profile implements OnInit {
       return;
     }
 
-    this.userService.updateProfile(this.infoForm.value).subscribe({
-      next: () => this.notification.success('Profil mis à jour avec succès'),
+    const { name, email, currentPassword } = this.infoForm.value;
+    if (this.emailChanged && !currentPassword) {
+      this.notification.error('Saisissez votre mot de passe actuel pour changer d’email');
+      return;
+    }
+    const changes = this.emailChanged ? { name, email, currentPassword } : { name, email };
+
+    this.userService.updateProfile(changes).subscribe({
+      next: (user) => {
+        if (user.token) this.authService.setToken(user.token);
+        this.savedEmail = user.email;
+        this.infoForm.patchValue({ email: user.email, currentPassword: '' });
+        this.notification.success('Profil mis à jour avec succès');
+      },
       error: (err) =>
         this.notification.error(err.error?.message || 'Erreur lors de la mise à jour'),
     });
@@ -88,7 +111,8 @@ export class Profile implements OnInit {
     const { currentPassword, newPassword } = this.passwordForm.value;
 
     this.userService.changePassword(currentPassword, newPassword).subscribe({
-      next: () => {
+      next: ({ token }) => {
+        if (token) this.authService.setToken(token);
         this.notification.success('Mot de passe modifié avec succès');
         this.passwordForm.reset();
       },

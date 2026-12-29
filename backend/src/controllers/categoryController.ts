@@ -1,71 +1,64 @@
 import { Response } from "express";
 import Category from "../models/Category";
 import { AuthRequest } from "../middlewares/authMiddleware";
+import { HttpError } from "../utils/httpError";
+import {
+  readBody,
+  readText,
+  readCategoryType,
+  readObjectId,
+  CategoryType,
+} from "../utils/validation";
+
+const FIELDS = ["name", "type"];
+const notFound = () => new HttpError(404, "Catégorie non trouvée");
+
+const ownedFilter = (req: AuthRequest) => ({
+  _id: readObjectId(req.params.id, "Catégorie"),
+  user: req.userId as string,
+});
 
 export const createCategory = async (req: AuthRequest, res: Response) => {
-  try {
-    const { name, type } = req.body;
+  const body = readBody(req.body, FIELDS);
 
-    if (!name || !type) {
-      return res.status(400).json({ message: "Nom et type requis" });
-    }
+  const category = await Category.create({
+    user: req.userId as string,
+    name: readText(body.name, "Nom", 100),
+    type: readCategoryType(body.type),
+  });
 
-    const category = await Category.create({
-      user: req.userId as string,
-      name,
-      type,
-    });
-
-    res.status(201).json(category);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur serveur", error });
-  }
+  res.status(201).json(category);
 };
 
 export const getCategories = async (req: AuthRequest, res: Response) => {
-  try {
-    const filter: Record<string, any> = { user: req.userId as string };
-    const categories = await Category.find(filter);
-    res.status(200).json(categories);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur serveur", error });
-  }
+  const categories = await Category.find({ user: req.userId as string });
+  res.status(200).json(categories);
 };
 
 export const updateCategory = async (req: AuthRequest, res: Response) => {
-  try {
-    const filter: Record<string, any> = {
-      _id: req.params.id,
-      user: req.userId as string,
-    };
-    const category = await Category.findOneAndUpdate(filter, req.body, {
-      new: true,
-    });
+  const filter = ownedFilter(req);
+  const body = readBody(req.body, FIELDS);
 
-    if (!category) {
-      return res.status(404).json({ message: "Catégorie non trouvée" });
-    }
-
-    res.status(200).json(category);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur serveur", error });
+  const changes: { name?: string; type?: CategoryType } = {};
+  if (body.name !== undefined) changes.name = readText(body.name, "Nom", 100);
+  if (body.type !== undefined) changes.type = readCategoryType(body.type);
+  if (Object.keys(changes).length === 0) {
+    throw new HttpError(400, "Aucune modification fournie");
   }
+
+  const category = await Category.findOneAndUpdate(
+    filter,
+    { $set: changes },
+    { returnDocument: "after", runValidators: true },
+  );
+  if (!category) throw notFound();
+
+  res.status(200).json(category);
 };
 
 export const deleteCategory = async (req: AuthRequest, res: Response) => {
-  try {
-    const filter: Record<string, any> = {
-      _id: req.params.id,
-      user: req.userId as string,
-    };
-    const category = await Category.findOneAndDelete(filter);
+  const category = await Category.findOneAndDelete(ownedFilter(req));
+  if (!category) throw notFound();
 
-    if (!category) {
-      return res.status(404).json({ message: "Catégorie non trouvée" });
-    }
-
-    res.status(200).json({ message: "Catégorie supprimée" });
-  } catch (error) {
-    res.status(500).json({ message: "Erreur serveur", error });
-  }
+  res.status(200).json({ message: "Catégorie supprimée" });
 };

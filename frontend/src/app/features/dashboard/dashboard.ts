@@ -1,6 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData } from 'chart.js';
 import { DashboardService, DashboardStats } from '../../core/services/dashboard';
@@ -9,12 +10,21 @@ import { MatIcon } from '@angular/material/icon';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, MatCardModule, BaseChartDirective, LoadingSpinner, MatIcon, EmptyState],
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    BaseChartDirective,
+    LoadingSpinner,
+    MatIcon,
+    EmptyState,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit {
   stats = signal<DashboardStats | null>(null);
+  loadFailed = signal(false);
   getChangeDirection(percent: number | null): 'up' | 'down' | 'neutral' {
     if (percent === null || percent === 0) return 'neutral';
     return percent > 0 ? 'up' : 'down';
@@ -150,6 +160,7 @@ export class Dashboard implements OnInit {
   }
 
   loadStats(): void {
+    this.loadFailed.set(false);
     this.dashboardService.getStats().subscribe({
       next: (data) => {
         this.stats.set(data);
@@ -158,6 +169,7 @@ export class Dashboard implements OnInit {
 
         this.buildLineChart(data);
       },
+      error: () => this.loadFailed.set(true),
     });
   }
 

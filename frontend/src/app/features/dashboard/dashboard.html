@@ -150,6 +150,12 @@
             </mat-card-content>
         </mat-card>
     </div>
+    } @else if (loadFailed()) {
+    <div class="load-error" role="alert">
+        <app-empty-state icon="cloud_off" title="Chargement impossible"
+            message="Vérifiez votre connexion puis réessayez."></app-empty-state>
+        <button mat-raised-button color="primary" type="button" (click)="loadStats()">Réessayer</button>
+    </div>
     } @else {
     <app-loading-spinner message="Chargement du tableau de bord..."></app-loading-spinner>
     }

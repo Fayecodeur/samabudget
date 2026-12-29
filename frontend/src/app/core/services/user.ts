@@ -16,11 +16,17 @@ export class UserService {
     return this.http.get<User>(`${this.apiUrl}/profile`);
   }
 
-  updateProfile(data: Partial<User>): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/profile`, data);
+  /** `token` est renvoyé quand l'e-mail change : l'ancien jeton est révoqué. */
+  updateProfile(
+    data: Partial<User> & { currentPassword?: string },
+  ): Observable<User & { token?: string }> {
+    return this.http.put<User & { token?: string }>(`${this.apiUrl}/profile`, data);
   }
-  changePassword(currentPassword: string, newPassword: string): Observable<{ message: string }> {
-    return this.http.put<{ message: string }>(`${this.apiUrl}/change-password`, {
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Observable<{ message: string; token?: string }> {
+    return this.http.put<{ message: string; token?: string }>(`${this.apiUrl}/change-password`, {
       currentPassword,
       newPassword,
     });

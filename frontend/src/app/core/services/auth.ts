@@ -32,7 +32,7 @@ export class Auth {
   login(email: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
       tap((response) => {
-        localStorage.setItem(this.tokenKey, response.token);
+        this.setToken(response.token);
         this.currentUser.set(response.user);
       }),
     );
@@ -49,6 +49,11 @@ export class Auth {
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     this.currentUser.set(null);
+  }
+
+  /** Remplace le jeton de la session (connexion, mot de passe ou e-mail modifié). */
+  setToken(token: string): void {
+    localStorage.setItem(this.tokenKey, token);
   }
 
   getToken(): string | null {

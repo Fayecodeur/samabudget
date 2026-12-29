@@ -54,7 +54,9 @@ export class TransactionForm implements OnInit {
     if (this.data.transaction) {
       this.isEdit = true;
       const t = this.data.transaction;
-      const categoryId = typeof t.category === 'string' ? t.category : t.category._id;
+      // Catégorie supprimée : champ vide, l'utilisateur doit en choisir une autre.
+      const categoryId =
+        typeof t.category === 'string' ? t.category : (t.category?._id ?? '');
       this.form.patchValue({
         type: t.type,
         amount: t.amount,

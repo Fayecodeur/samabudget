@@ -5,12 +5,15 @@ import {
   updateProfile,
   changePassword,
 } from "../controllers/userController";
+import { RateLimiters } from "../middlewares/rateLimiters";
 
-const router = Router();
+export const createUserRoutes = (limiters: RateLimiters) => {
+  const router = Router();
 
-router.use(protect);
-router.get("/profile", getProfile);
-router.put("/profile", updateProfile);
-router.put("/change-password", changePassword);
+  router.use(protect);
+  router.get("/profile", getProfile);
+  router.put("/profile", limiters.account, updateProfile);
+  router.put("/change-password", limiters.account, changePassword);
 
-export default router;
+  return router;
+};
