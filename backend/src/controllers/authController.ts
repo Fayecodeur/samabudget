@@ -3,7 +3,11 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import User from "../models/User";
 import { sendMail, isMailConfigured } from "../services/mailer";
-import { findUserByEmail, isEmailTaken } from "../utils/users";
+import {
+  findUserByEmail,
+  isEmailTaken,
+  passwordMatches,
+} from "../utils/users";
 import { signToken } from "../utils/token";
 import { HttpError } from "../utils/httpError";
 import {
@@ -49,7 +53,7 @@ export const login = async (req: Request, res: Response) => {
   const password = readExistingPassword(body.password);
 
   const user = await findUserByEmail(email);
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  if (!user || !(await passwordMatches(user, password))) {
     throw new HttpError(400, "Email ou mot de passe incorrect");
   }
 
@@ -62,7 +66,8 @@ export const login = async (req: Request, res: Response) => {
 
 const sendResetLink = async (email: string): Promise<void> => {
   const user = await findUserByEmail(email);
-  if (!user) return;
+  // Un compte sans mot de passe ne doit pas pouvoir en obtenir un par e-mail.
+  if (!user?.password) return;
 
   const rawToken = crypto.randomBytes(32).toString("hex");
   const hashedToken = sha256(rawToken);
@@ -146,6 +151,7 @@ export const resetPassword = async (req: Request, res: Response) => {
     {
       resetPasswordToken: sha256(token),
       resetPasswordExpires: { $gt: new Date() },
+      password: { $type: "string" },
     },
     {
       $set: { password: await bcrypt.hash(newPassword, 10) },

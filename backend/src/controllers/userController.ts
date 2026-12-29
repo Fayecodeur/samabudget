@@ -2,7 +2,7 @@ import { Response } from "express";
 import bcrypt from "bcryptjs";
 import User from "../models/User";
 import { AuthRequest } from "../middlewares/authMiddleware";
-import { isEmailTaken } from "../utils/users";
+import { isEmailTaken, passwordMatches } from "../utils/users";
 import { signToken } from "../utils/token";
 import { HttpError } from "../utils/httpError";
 import {
@@ -16,7 +16,7 @@ import {
 } from "../utils/validation";
 
 const PUBLIC_FIELDS =
-  "-password -resetPasswordToken -resetPasswordExpires -tokenVersion";
+  "-password -googleId -resetPasswordToken -resetPasswordExpires -tokenVersion";
 
 const notFound = () => new HttpError(404, "Utilisateur non trouvé");
 
@@ -43,6 +43,12 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
     normalizeEmail(readLoginEmail(body.email)) !== normalizeEmail(user.email);
 
   if (emailChanged) {
+    if (!user.password) {
+      throw new HttpError(
+        403,
+        "Compte Google : l'adresse email ne peut pas être modifiée",
+      );
+    }
     const email = readEmail(body.email);
     if (body.currentPassword === undefined || body.currentPassword === "") {
       throw new HttpError(
@@ -51,7 +57,7 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
       );
     }
     const password = readExistingPassword(body.currentPassword);
-    if (!(await bcrypt.compare(password, user.password))) {
+    if (!(await passwordMatches(user, password))) {
       throw new HttpError(400, "Mot de passe actuel incorrect");
     }
     if (await isEmailTaken(email, req.userId)) {
@@ -87,13 +93,17 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
 
 export const changePassword = async (req: AuthRequest, res: Response) => {
   const body = readBody(req.body, ["currentPassword", "newPassword"]);
-  const currentPassword = readExistingPassword(body.currentPassword);
-  const newPassword = readNewPassword(body.newPassword);
 
   const user = await User.findById(req.userId);
   if (!user) throw notFound();
+  if (!user.password) {
+    throw new HttpError(403, "Compte Google : aucun mot de passe à modifier");
+  }
 
-  if (!(await bcrypt.compare(currentPassword, user.password))) {
+  const currentPassword = readExistingPassword(body.currentPassword);
+  const newPassword = readNewPassword(body.newPassword);
+
+  if (!(await passwordMatches(user, currentPassword))) {
     throw new HttpError(400, "Mot de passe actuel incorrect");
   }
 

@@ -15,9 +15,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (error?.name === "ValidationError" || error?.name === "CastError") {
     return res.status(400).json({ message: "Données invalides" });
   }
-  // Seul index unique du schéma : l'e-mail.
+  // Index uniques du schéma : googleId et e-mail.
   if (error?.code === 11000) {
-    return res.status(400).json({ message: "Cet email est déjà utilisé" });
+    const message = error.keyPattern?.googleId
+      ? "Ce compte Google est déjà utilisé"
+      : "Cet email est déjà utilisé";
+    return res.status(400).json({ message });
   }
 
   console.error("Erreur serveur :", error);

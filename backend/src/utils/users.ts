@@ -1,7 +1,15 @@
+import bcrypt from "bcryptjs";
 import User from "../models/User";
 import { normalizeEmail } from "./validation";
 
 const CASE_INSENSITIVE = { locale: "en", strength: 2 };
+
+/** Faux, sans erreur, pour un compte qui n'a pas de mot de passe. */
+export const passwordMatches = async (
+  user: { password?: string | null },
+  candidate: string,
+): Promise<boolean> =>
+  Boolean(user.password) && bcrypt.compare(candidate, user.password as string);
 
 /**
  * Retrouve un compte par e-mail, y compris s'il a été enregistré avec des
