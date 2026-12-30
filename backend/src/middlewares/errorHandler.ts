@@ -17,10 +17,9 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   }
   // Index uniques du schéma : googleId et e-mail.
   if (error?.code === 11000) {
-    const message = error.keyPattern?.googleId
-      ? "Ce compte Google est déjà utilisé"
-      : "Cet email est déjà utilisé";
-    return res.status(400).json({ message });
+    return error.keyPattern?.googleId
+      ? res.status(409).json({ message: "Ce compte Google est déjà utilisé" })
+      : res.status(400).json({ message: "Cet email est déjà utilisé" });
   }
 
   console.error("Erreur serveur :", error);

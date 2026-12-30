@@ -31,4 +31,21 @@ export class UserService {
       newPassword,
     });
   }
+
+  linkGoogle(
+    credential: string,
+    currentPassword: string,
+  ): Observable<{ message: string; googleEmail: string }> {
+    return this.http.post<{ message: string; googleEmail: string }>(`${this.apiUrl}/google/link`, {
+      credential,
+      currentPassword,
+    });
+  }
+
+  /** `token` remplace celui de la session : les autres sont révoquées. */
+  unlinkGoogle(currentPassword: string): Observable<{ message: string; token: string }> {
+    return this.http.delete<{ message: string; token: string }>(`${this.apiUrl}/google/link`, {
+      body: { currentPassword },
+    });
+  }
 }

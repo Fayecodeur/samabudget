@@ -30,12 +30,16 @@ export class Auth {
   }
 
   login(email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
-      tap((response) => {
-        this.setToken(response.token);
-        this.currentUser.set(response.user);
-      }),
-    );
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, { email, password })
+      .pipe(tap((response) => this.openSession(response)));
+  }
+
+  /** Connecte le compte Google, ou crée un compte s'il est inconnu. */
+  loginWithGoogle(credential: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/google`, { credential })
+      .pipe(tap((response) => this.openSession(response)));
   }
 
   forgotPassword(email: string): Observable<MessageResponse> {
@@ -62,5 +66,10 @@ export class Auth {
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  private openSession(response: AuthResponse): void {
+    this.setToken(response.token);
+    this.currentUser.set(response.user);
   }
 }

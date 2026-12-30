@@ -1,0 +1,6 @@
+<div #container class="google-button" [hidden]="failed()"></div>
+@if (failed()) {
+<p class="google-error" role="status">
+    Connexion Google indisponible. Vérifiez votre connexion ou votre bloqueur de publicités.
+</p>
+}

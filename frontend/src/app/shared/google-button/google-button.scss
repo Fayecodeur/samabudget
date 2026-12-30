@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.google-button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  // Évite un fond blanc autour du bouton en mode sombre.
+  color-scheme: light;
+}
+
+.google-button[hidden] {
+  display: none;
+}
+
+.google-error {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}

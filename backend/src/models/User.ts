@@ -6,6 +6,8 @@ export interface IUser extends Document {
   password?: string;
   /** Identifiant Google (`sub`) ; absent, et jamais null, sans compte Google. */
   googleId?: string;
+  /** Adresse du compte Google associé, pour l'affichage dans le profil. */
+  googleEmail?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   tokenVersion: number;
@@ -17,6 +19,7 @@ const userSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true },
     password: { type: String },
     googleId: { type: String },
+    googleEmail: { type: String },
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
     // Incrémenté pour révoquer les JWT déjà émis (absent = 0).

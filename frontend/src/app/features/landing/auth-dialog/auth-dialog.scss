@@ -35,6 +35,29 @@ mat-form-field {
   font-weight: 600;
 }
 
+.google-section[inert] {
+  opacity: 0.5;
+}
+
+.or-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.or-separator::before,
+.or-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
 .hint-text {
   text-align: center;
   font-size: 0.8rem;

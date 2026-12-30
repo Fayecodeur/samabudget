@@ -6,8 +6,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { Auth } from '../../../core/services/auth';
+import { GoogleIdentity } from '../../../core/services/google-identity';
 import { NotificationService } from '../../../core/services/notification';
 import { MatProgressSpinnerModule, MatProgressSpinner } from '@angular/material/progress-spinner';
+import { GoogleButton } from '../../../shared/google-button/google-button';
 
 @Component({
   selector: 'app-auth-dialog',
@@ -18,6 +20,7 @@ import { MatProgressSpinnerModule, MatProgressSpinner } from '@angular/material/
     MatInputModule,
     MatButtonModule,
     MatProgressSpinner,
+    GoogleButton,
   ],
   templateUrl: './auth-dialog.html',
   styleUrl: './auth-dialog.scss',
@@ -38,6 +41,7 @@ export class AuthDialog {
     private router: Router,
     private dialogRef: MatDialogRef<AuthDialog>,
     private cdr: ChangeDetectorRef,
+    public google: GoogleIdentity,
     @Inject(MAT_DIALOG_DATA) public data: { mode: 'login' | 'register' },
   ) {
     this.mode = data.mode;
@@ -78,6 +82,24 @@ export class AuthDialog {
       },
       error: (err) => {
         this.errorMessage = err.error?.message || 'Erreur de connexion';
+        this.isSubmitting.set(false);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  onGoogle(credential: string): void {
+    if (this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    this.errorMessage = '';
+    this.authService.loginWithGoogle(credential).subscribe({
+      next: () => {
+        this.dialogRef.close();
+        this.router.navigate(['/app/dashboard']);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Erreur de connexion avec Google';
         this.isSubmitting.set(false);
         this.cdr.detectChanges();
       },

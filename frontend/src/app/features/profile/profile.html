@@ -10,7 +10,7 @@
     <app-loading-spinner message="Chargement du profil..."></app-loading-spinner>
     } @else {
 
-    <div class="profile-container">
+    <div class="profile-container" [class.google-only]="!hasPassword()">
 
         <mat-card class="profile-card">
 
@@ -23,7 +23,7 @@
                 <div>
                     <h3>Informations personnelles</h3>
                     <p class="subtitle">
-                        Modifiez votre nom et votre adresse email
+                        {{ hasPassword() ? 'Modifiez votre nom et votre adresse email' : 'Modifiez votre nom' }}
                     </p>
                 </div>
 
@@ -55,7 +55,11 @@
 
                     <mat-label>Email</mat-label>
 
-                    <input matInput type="email" formControlName="email" />
+                    <input matInput type="email" formControlName="email" [readonly]="!hasPassword()" />
+
+                    @if (!hasPassword()) {
+                    <mat-icon matSuffix class="email-lock" title="Adresse gérée par Google" aria-hidden="true">lock</mat-icon>
+                    }
 
                     @if (infoForm.get('email')?.invalid && infoForm.get('email')?.touched) {
                     <mat-error>
@@ -109,7 +113,7 @@
                     <h3>Sécurité</h3>
 
                     <p class="subtitle">
-                        Changez votre mot de passe régulièrement
+                        {{ hasPassword() ? 'Changez votre mot de passe régulièrement' : 'Votre méthode de connexion' }}
                     </p>
 
                 </div>
@@ -124,6 +128,7 @@
 
 
 
+            @if (hasPassword()) {
             <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()" class="form-body">
 
 
@@ -220,8 +225,76 @@
 
 
             </form>
+            }
 
+            @if (user(); as account) {
+            @if (account.googleLinked || (account.googleLinked === false && google.isConfigured)) {
+            @if (hasPassword()) {
+            <mat-divider></mat-divider>
+            }
 
+            <div class="google-section">
+
+                <div class="google-row">
+                    <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335"
+                            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4"
+                            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                        <path fill="#FBBC05"
+                            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853"
+                            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    </svg>
+
+                    <div class="google-info">
+                        <div class="google-name">
+                            Google
+                            @if (account.googleLinked) {
+                            <span class="google-status">Connecté</span>
+                            }
+                        </div>
+                        @if (account.googleLinked) {
+                        <div class="google-email">{{ account.googleEmail }}</div>
+                        }
+                    </div>
+
+                    @if (hasPassword()) {
+                    <button mat-button type="button" class="google-action" [disabled]="isGoogleSubmitting()"
+                        [attr.aria-expanded]="isGoogleFormOpen()" (click)="toggleGoogleForm()">
+                        {{ isGoogleFormOpen() ? 'Annuler' : account.googleLinked ? 'Dissocier' : 'Associer' }}
+                    </button>
+                    }
+                </div>
+
+                @if (hasPassword() && isGoogleFormOpen()) {
+                <form [formGroup]="googleForm" (ngSubmit)="account.googleLinked && onUnlinkGoogle()"
+                    class="google-form">
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Mot de passe actuel</mat-label>
+                        <input matInput type="password" formControlName="currentPassword"
+                            autocomplete="current-password" />
+                        @if (googleForm.get('currentPassword')?.invalid && googleForm.get('currentPassword')?.touched) {
+                        <mat-error>Mot de passe actuel requis</mat-error>
+                        }
+                    </mat-form-field>
+
+                    @if (account.googleLinked) {
+                    <div class="form-actions">
+                        <button mat-stroked-button color="warn" type="submit" [disabled]="isGoogleSubmitting()">
+                            Dissocier Google
+                        </button>
+                    </div>
+                    } @else if (googleForm.valid) {
+                    <app-google-button [inert]="isGoogleSubmitting()" (credential)="onLinkGoogle($event)">
+                    </app-google-button>
+                    }
+                </form>
+                }
+
+            </div>
+            }
+            }
 
         </mat-card>
 
@@ -252,8 +325,8 @@
                 </p>
 
                 <div class="form-actions">
-                    <button mat-stroked-button color="warn" type="button" (click)="onResetTransactions()">
-                        <mat-icon>delete_forever</mat-icon>
+                    <button mat-raised-button class="danger-button" type="button" (click)="onResetTransactions()">
+                        <mat-icon>delete</mat-icon>
                         Réinitialiser mes transactions
                     </button>
                 </div>

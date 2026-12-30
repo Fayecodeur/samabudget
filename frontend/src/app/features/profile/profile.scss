@@ -314,6 +314,90 @@ mat-form-field {
 
 }
 
+.google-section {
+  padding: 16px 28px;
+}
+
+// Sans mot de passe, la carte Sécurité est courte : la zone dangereuse se place
+// dessous, dans la même colonne, à côté des informations personnelles.
+.google-only .profile-card:first-child {
+  grid-row: span 2;
+}
+
+.google-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.google-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.google-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.google-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.google-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--success);
+  font-size: 0.72rem;
+}
+
+.google-email {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.google-action {
+  flex: none;
+  height: 34px;
+  padding: 0 12px !important;
+  font-size: 0.85rem;
+}
+
+.google-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0 4px;
+
+  button {
+    font-family: var(--font-body) !important;
+  }
+
+  .form-actions {
+    margin-top: 0;
+  }
+}
+
+.email-lock {
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .google-section {
+    padding: 14px 20px;
+  }
+}
+
 .danger-zone {
   border-color: rgba(220, 38, 38, 0.3) !important;
 }
@@ -331,6 +415,20 @@ mat-form-field {
   font-size: 0.85rem;
   margin: 0 0 16px;
 }
-.danger-zone button {
-  font-family: var(--font-body) !important;
+// Même style que les boutons principaux, en rouge.
+.danger-zone .danger-button {
+  background: var(--danger) !important;
+  color: white !important;
+  box-shadow: none !important;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+  }
 }

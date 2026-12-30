@@ -12,6 +12,7 @@ export const DEFAULT_LIMITS = {
   loginIp: { limit: 50, windowMs: 15 * MINUTE },
   loginAccount: { limit: 10, windowMs: 15 * MINUTE },
   register: { limit: 10, windowMs: 60 * MINUTE },
+  google: { limit: 30, windowMs: 15 * MINUTE },
   forgotIp: { limit: 10, windowMs: 60 * MINUTE },
   forgotAccount: { limit: 3, windowMs: 60 * MINUTE },
   reset: { limit: 10, windowMs: 15 * MINUTE },
@@ -52,6 +53,8 @@ export const createRateLimiters = (overrides: Partial<RateLimits> = {}) => {
       }),
     ],
     register: build("register"),
+    // Toutes les demandes comptent : une réussite peut créer un compte.
+    google: build("google"),
     forgotPassword: [
       build("forgotIp"),
       // Indépendant de l'IP : empêche de saturer une boîte mail.

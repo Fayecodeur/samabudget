@@ -34,6 +34,12 @@
         @if (isSubmitting()) {
         <p class="hint-text">Cela peut prendre un moment...</p>
         }
+        @if (google.isConfigured) {
+        <div class="google-section" [inert]="isSubmitting()">
+            <p class="or-separator"><span>ou</span></p>
+            <app-google-button text="signin_with" (credential)="onGoogle($event)"></app-google-button>
+        </div>
+        }
         <p class="switch-text">Pas de compte ? <a (click)="switchMode('register')">S'inscrire</a></p>
     </form>
     } @else if (mode === 'register') {
@@ -70,6 +76,12 @@
         </button>
         @if (isSubmitting()) {
         <p class="hint-text">Cela peut prendre un moment...</p>
+        }
+        @if (google.isConfigured) {
+        <div class="google-section" [inert]="isSubmitting()">
+            <p class="or-separator"><span>ou</span></p>
+            <app-google-button text="signup_with" (credential)="onGoogle($event)"></app-google-button>
+        </div>
         }
         <p class="switch-text">Déjà un compte ? <a (click)="switchMode('login')">Se connecter</a></p>
     </form>

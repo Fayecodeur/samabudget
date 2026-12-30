@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { setup, createUser, snapshot, outbox, PASSWORD } from "./helpers";
 import User from "../src/models/User";
 import { DEFAULT_LIMITS } from "../src/middlewares/rateLimiters";
+import { googleToken, useTestCertificates } from "./googleTokens";
 
 // Limites réelles de l'application.
 const request = setup(DEFAULT_LIMITS);
+useTestCertificates();
 
 const login = (email: string, password: string, ip?: string) =>
   request("POST", "/auth/login", { body: { email, password }, ...(ip && { ip }) });
@@ -77,5 +79,33 @@ describe("Limitation des tentatives", () => {
     const before = await snapshot();
     assert.equal((await change(PASSWORD)).status, 429);
     assert.equal(await snapshot(), before);
+  });
+
+  it("limite toutes les connexions Google, sans bloquer la connexion classique", async () => {
+    await createUser("a@test.io");
+    const google = (credential: string) =>
+      request("POST", "/auth/google", { body: { credential } });
+    assert.equal((await google(googleToken())).status, 201);
+    for (let i = 0; i < 14; i++) {
+      assert.equal((await google(googleToken())).status, 200);
+      assert.equal((await google("pas-un-jeton")).status, 400);
+    }
+    assert.equal((await google(googleToken())).status, 200);
+    const blocked = await google(googleToken({ sub: "sub-2", email: "b@gmail.test" }));
+    assert.equal(blocked.status, 429);
+    assert.equal(await User.countDocuments(), 2);
+    assert.equal((await login("a@test.io", PASSWORD)).status, 200);
+  });
+
+  it("limite les essais de mot de passe lors d'une association", async () => {
+    const { token } = await createUser("a@test.io");
+    const link = (currentPassword: string) =>
+      request("POST", "/users/google/link", {
+        token,
+        body: { credential: googleToken(), currentPassword },
+      });
+    for (let i = 0; i < 10; i++) assert.equal((await link("faux-mdp")).status, 400);
+    assert.equal((await link(PASSWORD)).status, 429);
+    assert.equal((await User.findOne())?.googleId, undefined);
   });
 });

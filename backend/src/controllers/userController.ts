@@ -15,16 +15,21 @@ import {
   normalizeEmail,
 } from "../utils/validation";
 
-const PUBLIC_FIELDS =
-  "-password -googleId -resetPasswordToken -resetPasswordExpires -tokenVersion";
-
 const notFound = () => new HttpError(404, "Utilisateur non trouvé");
 
 export const getProfile = async (req: AuthRequest, res: Response) => {
-  const user = await User.findById(req.userId).select(PUBLIC_FIELDS);
+  const user = await User.findById(req.userId).lean();
   if (!user) throw notFound();
 
-  res.status(200).json(user);
+  // Liste explicite : ni le mot de passe haché ni googleId ne sortent d'ici.
+  res.status(200).json({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    hasPassword: Boolean(user.password),
+    googleLinked: Boolean(user.googleId),
+    googleEmail: user.googleEmail,
+  });
 };
 
 export const updateProfile = async (req: AuthRequest, res: Response) => {

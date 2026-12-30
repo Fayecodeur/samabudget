@@ -39,3 +39,13 @@ export const isEmailTaken = async (
     .select("_id");
   return matches.some((user) => String(user._id) !== exceptUserId);
 };
+
+/** Adresse d'un autre compte, ou adresse Google déjà associée à un autre. */
+export const isGoogleEmailTaken = async (
+  email: string,
+  exceptUserId?: string,
+): Promise<boolean> => {
+  if (await isEmailTaken(email, exceptUserId)) return true;
+  const linked = await User.find({ googleEmail: email }).select("_id");
+  return linked.some((user) => String(user._id) !== exceptUserId);
+};
